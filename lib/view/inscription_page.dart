@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:bookhub/providers/auth_provider.dart';
+import 'package:provider/provider.dart';
+
 
 class InscriptionPage extends StatefulWidget {
   const InscriptionPage({super.key});
@@ -15,24 +18,69 @@ class _InscriptionPageState extends State<InscriptionPage> {
   final _confirmPasswordController = TextEditingController();
   final _nameController = TextEditingController();
 
+
+
+  void _doCallRegister(BuildContext context, AuthProvider auth) async {
+    final success = await auth.register(
+      _nameController.text.trim(),
+      _emailController.text.trim(),
+      _passwordController.text.trim(),
+    );
+
+    if (!mounted) return;
+
+    if (success) {
+      _showSuccessMessage(context);
+    } else {
+      _showErrorMessage(context, auth.error ?? "Erreur inconnue");
+    }
+  }
+
+
+
   void _showSuccessMessage(BuildContext context) {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Inscription réussie!', style: TextStyle(color: Color(0xFF1F2937))),
-        content: const Text('Vous pouvez maintenant vous connecter.', style: TextStyle(color: Color(0xFF1F2937))),
+      barrierDismissible: false,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text("Inscription réussie"),
+        content: const Text("Votre compte a été créé avec succès."),
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.of(context).pop();
-              Navigator.pushNamed(context, '/connexion');
+              Navigator.pop(context);
+              Navigator.pushReplacementNamed(context, '/connexion');
             },
-            child: const Text('OK'),
+            child: const Text("OK"),
           ),
         ],
       ),
     );
   }
+
+
+
+  void _showErrorMessage(BuildContext context, String message) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          "Erreur ",
+          style: TextStyle(color: Colors.red),
+        ),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
+          ),
+        ],
+      ),
+    );
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -215,33 +263,53 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                 },
                               ),
                               const SizedBox(height: 30),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 50,
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    if (_formKey.currentState!.validate()) {
-                                      _showSuccessMessage(context);
-                                    }
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF4b1d8f),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+
+
+                              //+++++++CALL REGISTER++++++++++++++++++
+
+
+                              Consumer<AuthProvider>(
+                                builder: (context, auth, _) {
+                                  return auth.loading
+                                      ? const Center(child: CircularProgressIndicator())
+                                      : SizedBox(
+                                    height: 50,
+                                    child: ElevatedButton(
+                                      onPressed: () {
+                                        if (_formKey.currentState!.validate()) {
+
+                                          // do register
+                                          _doCallRegister(context, auth);
+                                        }
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: const Color(0xFF4b1d8f),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        "S'inscrire",
+                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                      ),
                                     ),
-                                    elevation: 5,
-                                  ),
-                                  child: const Text(
-                                    'S\'inscrire',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
+
+
+
+
+
+
+
+
+                              // +++++++++++++++++END CALL REGISTER++++++++++++++++
+
                               const SizedBox(height: 25),
+
+
+
                               Row(
                                 children: [
                                   Expanded(
@@ -268,7 +336,13 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                   ),
                                 ],
                               ),
+
+
+
                               const SizedBox(height: 25),
+
+
+
                               const Text(
                                 'Inscrivez-vous avec:',
                                 textAlign: TextAlign.center,
@@ -277,7 +351,11 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
+
+
                               const SizedBox(height: 15),
+
+
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -303,7 +381,15 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                       ],
                                     ),
                                     child: IconButton(
-                                      onPressed: () => _showSuccessMessage(context),
+                                      onPressed: () async {
+                                        final auth = Provider.of<AuthProvider>(context, listen: false);
+                                        final success = await auth.signInWithGoogle();
+                                        if (success) {
+                                          _showSuccessMessage(context);
+                                        } else {
+                                          _showErrorMessage(context, auth.error ?? "Erreur inconnue");
+                                        }
+                                      },
                                       icon: const FaIcon(
                                         FontAwesomeIcons.google,
                                         color: Colors.white,
@@ -311,7 +397,13 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                       ),
                                     ),
                                   ),
+
+
+
                                   const SizedBox(width: 20),
+
+
+
                                   Container(
                                     width: 60,
                                     height: 60,
@@ -334,7 +426,15 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                       ],
                                     ),
                                     child: IconButton(
-                                      onPressed: () => _showSuccessMessage(context),
+                                      onPressed: () async {
+                                        final auth = Provider.of<AuthProvider>(context, listen: false);
+                                        final success = await auth.signInWithTwitter();
+                                        if (success) {
+                                          _showSuccessMessage(context);
+                                        } else {
+                                          _showErrorMessage(context, auth.error ?? "Erreur inconnue");
+                                        }
+                                      },
                                       icon: const FaIcon(
                                         FontAwesomeIcons.twitter,
                                         color: Colors.white,
@@ -344,7 +444,11 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                   ),
                                 ],
                               ),
+
+
                               const SizedBox(height: 20),
+
+
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
@@ -366,6 +470,8 @@ class _InscriptionPageState extends State<InscriptionPage> {
                                   ),
                                 ],
                               ),
+
+
                             ],
                           ),
                         ),

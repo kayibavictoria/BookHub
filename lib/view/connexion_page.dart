@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
+import '../providers/auth_provider.dart';
 
 class ConnexionPage extends StatefulWidget {
   const ConnexionPage({super.key});
@@ -18,14 +20,34 @@ class _ConnexionPageState extends State<ConnexionPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Connexion réussie!', style: TextStyle(color: Color(0xFF1F2937))),
-        content: const Text('Merci d\'investir en vous-même!', style: TextStyle(color: Color(0xFF1F2937))),
+        content: const Text('Bienvenue!', style: TextStyle(color: Color(0xFF1F2937))),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              Navigator.pushNamed(context, '/articles');
+              Navigator.pushReplacementNamed(context, '/');
             },
             child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showErrorMessage(BuildContext context, String message) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          "Erreur ",
+          style: TextStyle(color: Colors.red),
+        ),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("OK"),
           ),
         ],
       ),
@@ -45,7 +67,7 @@ class _ConnexionPageState extends State<ConnexionPage> {
         child: Container(
           // Overlay transparent pour améliorer la lisibilité
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.8),
+            color: Colors.black.withValues(alpha: 0.8),
           ),
           child: SafeArea(
             child: Center(
@@ -60,11 +82,11 @@ class _ConnexionPageState extends State<ConnexionPage> {
                       Container(
                         padding: const EdgeInsets.all(30),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.95),
+                          color: Colors.white.withValues(alpha: 0.95),
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.3),
+                              color: Colors.black.withValues(alpha: 0.3),
                               blurRadius: 20,
                               spreadRadius: 5,
                             ),
@@ -145,33 +167,51 @@ class _ConnexionPageState extends State<ConnexionPage> {
                                 },
                               ),
                               const SizedBox(height: 30),
-                              SizedBox(
-                                width: double.infinity,
-                                height: 50,
-                                child: ElevatedButton(
-                                  onPressed: () {
-                                    if (_formKey.currentState!.validate()) {
-                                      _showSuccessMessage(context);
-                                    }
-                                  },
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF4b1d8f),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    elevation: 5,
-                                  ),
-                                  child: const Text(
-                                    'Se connecter',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
+
+                              // Bouton Se connecter
+                              Consumer<AuthProvider>(
+                                builder: (context, auth, _) {
+                                  return auth.loading
+                                      ? const Center(child: CircularProgressIndicator())
+                                      : SizedBox(
+                                          height: 50,
+                                          child: ElevatedButton(
+                                            onPressed: () async {
+                                              if (_formKey.currentState!.validate()) {
+                                                final success = await auth.login(
+                                                  _emailController.text.trim(),
+                                                  _passwordController.text.trim(),
+                                                );
+                                                if (success) {
+                                                  _showSuccessMessage(context);
+                                                } else {
+                                                  _showErrorMessage(context, auth.error ?? "Erreur inconnue");
+                                                }
+                                              }
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: const Color(0xFF4b1d8f),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(12),
+                                              ),
+                                              elevation: 5,
+                                            ),
+                                            child: const Text(
+                                              'Se connecter',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 16,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                },
                               ),
+
                               const SizedBox(height: 25),
+
+                              // Séparateur OU
                               Row(
                                 children: [
                                   Expanded(
@@ -198,7 +238,9 @@ class _ConnexionPageState extends State<ConnexionPage> {
                                   ),
                                 ],
                               ),
+
                               const SizedBox(height: 25),
+
                               const Text(
                                 'Connectez-vous avec:',
                                 textAlign: TextAlign.center,
@@ -207,79 +249,110 @@ class _ConnexionPageState extends State<ConnexionPage> {
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
+
                               const SizedBox(height: 15),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Container(
-                                    width: 60,
-                                    height: 60,
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          Color(0xFF9b5de5), // Mauve clair
-                                          Color(0xFF4b1d8f), // Mauve sombre
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(12),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.2),
-                                          blurRadius: 5,
-                                          offset: const Offset(0, 2),
+
+                              // Boutons fournisseurs
+                              Consumer<AuthProvider>(
+                                builder: (context, auth, _) {
+                                  return Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Opacity(
+                                        opacity: auth.loading ? 0.5 : 1.0,
+                                        child: Container(
+                                          width: 60,
+                                          height: 60,
+                                          decoration: BoxDecoration(
+                                            gradient: const LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                Color(0xFF9b5de5), // Mauve clair
+                                                Color(0xFF4b1d8f), // Mauve sombre
+                                              ],
+                                            ),
+                                            borderRadius: BorderRadius.circular(12),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(alpha: 0.2),
+                                                blurRadius: 5,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                          child: IconButton(
+                                            onPressed: auth.loading ? null : () async {
+                                              final success = await auth.signInWithGoogle();
+                                              if (success) {
+                                                if (context.mounted) _showSuccessMessage(context);
+                                              } else {
+                                                if (context.mounted) _showErrorMessage(context, auth.error ?? "Erreur inconnue");
+                                              }
+                                            },
+                                            icon: const FaIcon(
+                                              FontAwesomeIcons.google,
+                                              color: Colors.white,
+                                              size: 28,
+                                            ),
+                                          ),
                                         ),
-                                      ],
-                                    ),
-                                    child: IconButton(
-                                      onPressed: () => _showSuccessMessage(context),
-                                      icon: const FaIcon(
-                                        FontAwesomeIcons.google,
-                                        color: Colors.white,
-                                        size: 28,
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 20),
-                                  Container(
-                                    width: 60,
-                                    height: 60,
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(
-                                        begin: Alignment.topLeft,
-                                        end: Alignment.bottomRight,
-                                        colors: [
-                                          Color(0xFF9b5de5), // Mauve clair
-                                          Color(0xFF4b1d8f), // Mauve sombre
-                                        ],
-                                      ),
-                                      borderRadius: BorderRadius.circular(12),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withOpacity(0.2),
-                                          blurRadius: 5,
-                                          offset: const Offset(0, 2),
+                                      const SizedBox(width: 20),
+                                      Opacity(
+                                        opacity: auth.loading ? 0.5 : 1.0,
+                                        child: Container(
+                                          width: 60,
+                                          height: 60,
+                                          decoration: BoxDecoration(
+                                            gradient: const LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                Color(0xFF9b5de5), // Mauve clair
+                                                Color(0xFF4b1d8f), // Mauve sombre
+                                              ],
+                                            ),
+                                            borderRadius: BorderRadius.circular(12),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(alpha: 0.2),
+                                                blurRadius: 5,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
+                                          ),
+                                          child: IconButton(
+                                            onPressed: auth.loading ? null : () async {
+                                              final success = await auth.signInWithTwitter();
+                                              if (success) {
+                                                if (context.mounted) _showSuccessMessage(context);
+                                              } else {
+                                                if (context.mounted) _showErrorMessage(context, auth.error ?? "Erreur inconnue");
+                                              }
+                                            },
+                                            icon: const FaIcon(
+                                              FontAwesomeIcons.twitter,
+                                              color: Colors.white,
+                                              size: 28,
+                                            ),
+                                          ),
                                         ),
-                                      ],
-                                    ),
-                                    child: IconButton(
-                                      onPressed: () => _showSuccessMessage(context),
-                                      icon: const FaIcon(
-                                        FontAwesomeIcons.twitter,
-                                        color: Colors.white,
-                                        size: 28,
                                       ),
-                                    ),
-                                  ),
-                                ],
+                                    ],
+                                  );
+                                },
                               ),
+
                               const SizedBox(height: 20),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+
+                              // Lien vers inscription
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   const Text(
-                                    'Pas encore de compte ? ',
+                                    'Vous n\'avez pas de compte ? ',
                                     style: TextStyle(color: Color(0xFF1F2937)),
                                   ),
                                   TextButton(
