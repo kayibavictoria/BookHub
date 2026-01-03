@@ -63,6 +63,12 @@ L'application utilise la police **Poppins** (via `google_fonts`) pour une typogr
 - `google_fonts: ^6.1.0` : Intégration de la police Poppins
 - `font_awesome_flutter: ^10.7.0` : Icônes pour les réseaux sociaux (Google, Twitter)
 - `video_player: ^2.8.1` : Lecture de vidéos
+- `firebase_core: ^4.2.1` : Initialisation Firebase
+- `firebase_auth: ^6.1.2` : Authentification Firebase
+- `cloud_firestore: ^6.1.0` : Base de données Firestore
+- `google_sign_in: ^6.1.6` : Connexion Google
+- `provider: ^6.1.5+1` : Gestion d'état
+- `shared_preferences: ^2.2.2` : Stockage local persistant
 
 ### Outils de Développement
 - `flutter_native_splash: ^2.4.0` : Génération du splash screen natif
@@ -72,17 +78,26 @@ L'application utilise la police **Poppins** (via `google_fonts`) pour une typogr
 
 ```
 lib/
-├── main.dart                 # Point d'entrée de l'application
-├── pages/
-│   ├── splash_screen_page.dart    # Écran de démarrage
-│   ├── connexion_page.dart        # Page de connexion
-│   ├── inscription_page.dart      # Page d'inscription
-│   ├── accueil_page.dart          # Page d'accueil
-│   ├── articles_page.dart         # Catalogue de livres
-│   ├── stats_page.dart            # Statistiques
-│   └── fermeture_page.dart        # Page de fermeture
+├── main.dart                    # Point d'entrée de l'application
+├── firebase_options.dart        # Configuration Firebase
+├── controllers/
+│   └── auth_controller.dart     # Contrôleur d'authentification
+├── models/
+│   └── user_model.dart          # Modèle de données utilisateur
+├── providers/
+│   └── auth_provider.dart       # Provider pour la gestion d'état auth
+├── services/
+│   └── auth_service.dart        # Service d'authentification Firebase
+├── view/
+│   ├── splash_screen_page.dart  # Écran de démarrage
+│   ├── connexion_page.dart      # Page de connexion
+│   ├── inscription_page.dart    # Page d'inscription
+│   ├── accueil_page.dart        # Page d'accueil
+│   ├── articles_page.dart       # Catalogue de livres
+│   ├── stats_page.dart          # Statistiques
+│   └── fermeture_page.dart      # Page de fermeture
 └── widgets/
-    └── navigation_bar.dart         # Barre de navigation personnalisée
+    └── navigation_bar.dart      # Barre de navigation personnalisée
 
 assets/
 ├── icon/
@@ -175,6 +190,52 @@ Ce projet est un travail de groupe. N'hésitez pas à :
 ## 📄 Licence
 
 Ce projet est développé dans le cadre d'un travail universitaire.
+
+## 🔐 Authentification
+
+BookHub intègre un système d'authentification complet basé sur **Firebase Authentication**, offrant plusieurs méthodes de connexion pour une expérience utilisateur fluide.
+
+### Fournisseurs d'Authentification
+
+L'application prend en charge trois méthodes d'authentification :
+
+1. **Email et Mot de Passe**
+   - Inscription avec validation des champs (nom complet, email, mot de passe)
+   - Connexion classique avec email et mot de passe
+   - Validation en temps réel des formulaires
+
+2. **Connexion Google**
+   - Authentification via Google Sign-In
+   - Récupération automatique des informations utilisateur (nom, email)
+   - Déconnexion préalable pour permettre le choix du compte
+
+3. **Connexion Twitter**
+   - Authentification via Twitter OAuth
+   - Utilisation de `TwitterAuthProvider` de Firebase
+   - Gestion des erreurs spécifiques à Twitter
+
+### Persistance de la Connexion
+
+L'application implémente une **persistance de session** utilisant **SharedPreferences** :
+
+- **Sauvegarde automatique** : Lors de la connexion réussie, l'état de connexion et les données utilisateur sont sauvegardées localement
+- **Connexion persistante** : L'utilisateur reste connecté même après la fermeture de l'application
+- **Déconnexion explicite** : Seule une déconnexion manuelle efface les données locales
+- **Récupération des données** : Les informations utilisateur sont rechargées depuis le stockage local au démarrage
+
+### Architecture Technique
+
+- **AuthService** : Service centralisé gérant toutes les opérations d'authentification
+- **AuthProvider** : Provider pour la gestion d'état globale avec `ChangeNotifier`
+- **UserModel** : Modèle de données utilisateur avec sérialisation JSON
+- **Firebase Firestore** : Stockage des données utilisateur dans la base de données
+
+### Sécurité
+
+- Gestion des erreurs Firebase avec messages traduits en français
+- Validation côté client des formulaires
+- Protection contre les attaques courantes (injection, etc.)
+- Déconnexion sécurisée effaçant toutes les données locales
 
 ---
 
