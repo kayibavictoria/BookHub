@@ -29,6 +29,9 @@ class CustomNavigationBar extends StatelessWidget {
             children: [
               _buildNavItem(context, 'Accueil', '/', Icons.home),
               _buildNavItem(context, 'Articles', '/articles', Icons.book),
+              if (isLoggedIn) _buildNavItem(context, 'Mes Livres', '/books', Icons.library_books),
+              if (isLoggedIn) _buildNavItem(context, 'Panier', '/cart', Icons.shopping_cart),
+              if (isLoggedIn) _buildNavItem(context, 'Commandes', '/orders', Icons.receipt),
               if (!isLoggedIn) ...[
                 _buildNavItem(context, 'Inscription', '/inscription', Icons.person_add),
                 _buildNavItem(context, 'Connexion', '/connexion', Icons.login),

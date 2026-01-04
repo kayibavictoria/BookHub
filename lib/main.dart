@@ -6,6 +6,9 @@ import 'view/mode_connexion_page.dart';
 import 'view/inscription_page.dart';
 import 'view/connexion_page.dart';
 import 'view/articles_page.dart';
+import 'view/book_crud_page.dart';
+import 'view/cart_page.dart';
+import 'view/orders_page.dart';
 import 'view/stats_page.dart';
 import 'view/fermeture_page.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -72,6 +75,9 @@ class MyApp extends StatelessWidget {
           '/inscription': (context) => InscriptionPage(),
           '/connexion': (context) => ConnexionPage(),
           '/articles': (context) => ArticlesPage(),
+          '/books': (context) => BookCrudPage(),
+          '/cart': (context) => CartPage(),
+          '/orders': (context) => OrdersPage(),
           '/stats': (context) => StatsPage(),
           '/fermeture': (context) => FermeturePage(),
         },
