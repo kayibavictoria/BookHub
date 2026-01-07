@@ -44,7 +44,7 @@ L'application utilise la police **Poppins** (via `google_fonts`) pour une typogr
   - Mot de passe (minimum 6 caractères)
   - Confirmation du mot de passe
 - Boutons de connexion sociale identiques à la page de connexion
-- Lien vers la page de connexion
+- Lien vers la page de connexion simplifié
 
 ### 3. Page d'Accueil (`/`)
 - Affichage du logo de l'application (`app_icon.png`)
